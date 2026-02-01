@@ -7,6 +7,9 @@ from sentence_transformers import SentenceTransformer
 from scipy.spatial.distance import cosine
 import numpy as np
 
+import warnings
+warnings.filterwarnings('ignore')
+
 class NLPEnricher:
     def __init__(self):
         self.nlp = spacy.load('en_core_web_sm')
@@ -60,19 +63,19 @@ class NLPEnricher:
             print(f"\nEnriching {article['url']}:")
             full_text = article['headline'] + ' ' + article['body']
 
-            print(f"--DETECT ENTITIES--")
+            print(f"---------- DETECT ENTITIES ----------")
             orgs = self.detect_entities(full_text)
             print(f"Detected {len(orgs)} companies")
 
-            print(f"--TOPIC DETECTION--")
+            print(f"---------- TOPIC DETECTION ----------")
             topic = self.classify_topic(full_text)
             print(f"The topic is: {topic}")
 
-            print(f"--SENTIMENT ANALYSIS--")
+            print(f"---------- SENTIMENT ANALYSIS ----------")
             sentiment = self.analyze_sentiment(full_text)
             print(f"Sentiment: {sentiment}")
 
-            print(f"--SCANDAL DETECTION--")
+            print(f"---------- SCANDAL DETECTION ----------")
             scandal_dist = self.detect_scandal(full_text, orgs)
 
             results.append({
