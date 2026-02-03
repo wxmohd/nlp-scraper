@@ -155,6 +155,26 @@ The scandal detection process:
 - **Organizations Detected**: Varies per article (0-10+)
 - **Top 10 Scandals**: Flagged based on lowest scandal distances
 
+## Verification
+
+To verify NLP output quality, check sample articles:
+
+```bash
+python -c "import pandas as pd; df = pd.read_csv('results/enhanced_news.csv'); row = df.iloc[0]; print('Headline:', row['headline']); print('Topic:', row['topics']); print('Sentiment:', row['sentiment']); print('Orgs:', row['org'][:200])"
+```
+
+View top 10 environmental scandals:
+
+```bash
+python -c "import pandas as pd; df = pd.read_csv('results/enhanced_news.csv'); top10 = df[df['top_10'] == True].sort_values('scandal_distance'); print('TOP 10 SCANDALS:\n'); for i, row in top10.iterrows(): print(f'{row[\"scandal_distance\"]:.3f} - {row[\"headline\"][:80]}')"
+```
+
+Check statistics:
+
+```bash
+python -c "import pandas as pd; df = pd.read_csv('results/enhanced_news.csv'); print(f'Total: {len(df)}'); print(f'Topics: {dict(df[\"topics\"].value_counts())}'); print(f'Sentiment - Positive: {(df[\"sentiment\"] > 0).sum()}, Negative: {(df[\"sentiment\"] < 0).sum()}')"
+```
+
 ## Notes
 
 - The scraper respects rate limits (2-second delay between requests)
