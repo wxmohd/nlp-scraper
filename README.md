@@ -64,8 +64,11 @@ python scraper_news.py
 
 This will:
 - Scrape articles from 10 categories (business, technology, politics, culture, sport, world, environment, science, media, education)
+- **Save articles incrementally** (every 10 articles and after each category)
 - Store articles in `data/scraped_articles.json`
 - Accumulate articles across multiple runs without duplicates
+- **Can be safely stopped with Ctrl+C** once 300+ articles are reached - all progress is saved
+- Display clear progress indicators showing total article count
 
 ### 2. Train Topic Classifier
 

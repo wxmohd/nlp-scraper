@@ -91,6 +91,7 @@ class GuardianNewsScraper:
             except Exception as e:
              print(f"error: {e}")
              return False
+
     def scrape_category(self, category_name, category_url, target_count=60):
         """Scrape articles from a specific category"""
         print(f"\n{'='*70}")
@@ -105,12 +106,27 @@ class GuardianNewsScraper:
                 break
             if self.scrape_article(link):
                 scraped += 1
+                # Save incrementally every 10 articles
+                if scraped % 10 == 0:
+                    self.save_to_json()
+                    print(f"  [Progress saved: {self.get_total_count()} total articles]")
 
             time.sleep(2)
         print(f"\n Scraped {scraped} articles from {category_name}")
         return scraped
 
-    def save_to_json (self, filename='data/scraped_articles.json'):
+    def get_total_count(self, filename='data/scraped_articles.json'):
+        """Get total count of articles including existing ones"""
+        if os.path.exists(filename):
+            try:
+                with open(filename, 'r', encoding='utf-8') as f:
+                    existing = json.load(f)
+                return len(existing)
+            except:
+                return 0
+        return 0
+
+    def save_to_json (self, filename='data/scraped_articles.json', verbose=True):
         """Save scraped articles to JSON file"""
         os.makedirs('data', exist_ok=True)
 
@@ -120,7 +136,8 @@ class GuardianNewsScraper:
             try:
                 with open(filename, 'r', encoding='utf-8') as f:
                     existing_articles = json.load(f)
-                print(f"Loaded {len(existing_articles)} existing articles")
+                if verbose:
+                    print(f"Loaded {len(existing_articles)} existing articles")
             except:
                 pass
         
@@ -137,15 +154,20 @@ class GuardianNewsScraper:
         
         with open(filename, 'w', encoding='utf-8') as f:
             json.dump(unique_articles, f, indent=2, ensure_ascii=False)
-        print(f"\n{'='*70}")
-        print(f" SAVED {len(unique_articles)} total articles to {filename}")
-        print(f" ({len(self.articles)} new, {len(existing_articles)} existing)")
-        print(f"\n{'='*70}")
+        
+        if verbose:
+            print(f"\n{'='*70}")
+            print(f" SAVED {len(unique_articles)} total articles to {filename}")
+            print(f" ({len(self.articles)} new, {len(existing_articles)} existing)")
+            print(f"\n{'='*70}")
 
     def run(self):
         """Main Scraping workflow"""
         print("\n"+ "="*70)
         print("THE GUARDIAN NEWS SCRAPER")
+        print('='*70)
+        print("\nTarget: 300+ articles")
+        print("Articles are saved incrementally - safe to stop with Ctrl+C")
         print('='*70)
 
         categories = {
@@ -163,17 +185,40 @@ class GuardianNewsScraper:
 
         target_per_category = 60
 
-        for category_name, category_url in categories.items():
-            self.scrape_category(category_name, category_url, target_per_category)
+        try:
+            for category_name, category_url in categories.items():
+                total_count = self.get_total_count()
+                print(f"\n[TOTAL ARTICLES SO FAR: {total_count}]")
+                
+                if total_count >= 300:
+                    print(f"\n{'='*70}")
+                    print(f"✓ TARGET REACHED: {total_count} articles scraped!")
+                    print(f"You can stop the scraper now (Ctrl+C) or continue for more.")
+                    print(f"{'='*70}")
+                
+                self.scrape_category(category_name, category_url, target_per_category)
+                
+                # Save after each category
+                if self.articles:
+                    self.save_to_json(verbose=False)
+                    total_count = self.get_total_count()
+                    print(f"[Category complete. Total: {total_count} articles saved]")
 
-            if len(self.articles) >= 300:
-                print(f"\n target reached: {len(self.articles)} articles")
-                break
-
-        if self.articles:
-            self.save_to_json()
-        else:
-            print(f"\n no articles were scraped")
+        except KeyboardInterrupt:
+            print(f"\n\n{'='*70}")
+            print("SCRAPER STOPPED BY USER")
+            print(f"{'='*70}")
+        
+        finally:
+            # Final save
+            if self.articles:
+                self.save_to_json()
+            
+            total_count = self.get_total_count()
+            print(f"\n{'='*70}")
+            print(f"SCRAPING COMPLETE")
+            print(f"Total articles saved: {total_count}")
+            print(f"{'='*70}")
 
 if __name__ == "__main__":
     scraper = GuardianNewsScraper()
