@@ -14,7 +14,7 @@ This project builds an end-to-end news intelligence system that:
 ## Requirements
 
 - Python 3.8+ (i built this with 3.13.5)
-- See `requirements.txt` for package dependencies
+- See `requirements.txt` for package dependencies. It functions just like environment.yml.
 
 ## Installation
 
