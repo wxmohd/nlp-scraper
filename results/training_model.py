@@ -1,5 +1,5 @@
 import pandas as pd
-from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.model_selection import learning_curve
 from sklearn.pipeline import Pipeline
@@ -11,7 +11,7 @@ train_df = pd.read_csv('data/bbc_news_train.csv')
 test_df = pd.read_csv('data/bbc_news_tests.csv')
 
 pipeline = Pipeline([
-    ('tfidf', TfidfVectorizer(max_features=5000)),
+    ('vectorizer', CountVectorizer(max_features=5000)),
     ('clf', MultinomialNB())
 ])
 
