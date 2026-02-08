@@ -157,22 +157,29 @@ The scandal detection process:
 
 ## Verification
 
-To verify NLP output quality, check sample articles:
-
-```bash
-python -c "import pandas as pd; df = pd.read_csv('results/enhanced_news.csv'); row = df.iloc[0]; print('Headline:', row['headline']); print('Topic:', row['topics']); print('Sentiment:', row['sentiment']); print('Orgs:', row['org'][:200])"
+### Check Total Articles and Columns
+```powershell
+python -c "import pandas as pd; df = pd.read_csv('results/enhanced_news.csv'); print('Total rows:', len(df)); print('Columns:', list(df.columns))"
 ```
 
-View top 10 environmental scandals:
-
-```bash
-python -c "import pandas as pd; df = pd.read_csv('results/enhanced_news.csv'); top10 = df[df['top_10'] == True].sort_values('scandal_distance'); print('TOP 10 SCANDALS:\n'); for i, row in top10.iterrows(): print(f'{row[\"scandal_distance\"]:.3f} - {row[\"headline\"][:80]}')"
+### View Top 10 Environmental Scandals
+```powershell
+python -c "import pandas as pd; df = pd.read_csv('results/enhanced_news.csv'); print(df[df['top_10'] == True].sort_values('scandal_distance')[['scandal_distance', 'headline']].to_string())"
 ```
 
-Check statistics:
+### Check Sample Article Quality
+```powershell
+python -c "import pandas as pd; df = pd.read_csv('results/enhanced_news.csv'); row = df.iloc[0]; print('Headline:', row['headline']); print('Topic:', row['topics']); print('Sentiment:', row['sentiment']); print('Orgs:', str(row['org'])[:200])"
+```
 
-```bash
-python -c "import pandas as pd; df = pd.read_csv('results/enhanced_news.csv'); print(f'Total: {len(df)}'); print(f'Topics: {dict(df[\"topics\"].value_counts())}'); print(f'Sentiment - Positive: {(df[\"sentiment\"] > 0).sum()}, Negative: {(df[\"sentiment\"] < 0).sum()}')"
+### View Statistics Summary
+```powershell
+python -c "import pandas as pd; df = pd.read_csv('results/enhanced_news.csv'); print('Total articles:', len(df)); print('Topic distribution:'); print(df['topics'].value_counts()); print('\nSentiment - Positive:', (df['sentiment'] > 0).sum(), 'Negative:', (df['sentiment'] < 0).sum())"
+```
+
+### Open CSV in Excel/Notepad
+```powershell
+start results\enhanced_news.csv
 ```
 
 ## Notes
