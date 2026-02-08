@@ -65,7 +65,11 @@ class NLPEnricher:
 
             print(f"---------- DETECT ENTITIES ----------")
             orgs = self.detect_entities(full_text)
-            print(f"Detected {len(orgs)} companies")
+            if orgs:
+                org_list = ', '.join(orgs[:10])  # Show first 5 companies
+                print(f"Detected {len(orgs)} companies which are {org_list}")
+            else:
+                print(f"Detected 0 companies")
 
             print(f"---------- TOPIC DETECTION ----------")
             topic = self.classify_topic(full_text)
@@ -76,7 +80,13 @@ class NLPEnricher:
             print(f"Sentiment: {sentiment}")
 
             print(f"---------- SCANDAL DETECTION ----------")
-            scandal_dist = self.detect_scandal(full_text, orgs)
+            if orgs:
+                print(f"Computing embeddings and distance...")
+                scandal_dist = self.detect_scandal(full_text, orgs)
+                if scandal_dist < 0.6:  # Low distance = high scandal likelihood
+                    print(f"Environmental scandal detected for {orgs[0]}")
+            else:
+                scandal_dist = float('inf')
 
             results.append({
                 'id': article['id'],
@@ -100,5 +110,9 @@ class NLPEnricher:
 
         
 if __name__ == "__main__":
-    enricher = NLPEnricher()
-    enricher.process_articles('data/scraped_articles.json')
+    try:
+        enricher = NLPEnricher()
+        enricher.process_articles('data/scraped_articles.json')
+    except KeyboardInterrupt:
+        print("\n\nProcessing stopped by user (Ctrl+C)")
+        print("Note: Progress is only saved at the end. Run again to complete.")

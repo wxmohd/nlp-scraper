@@ -217,7 +217,7 @@ class GuardianNewsScraper:
             total_count = self.get_total_count()
             print(f"\n{'='*70}")
             print(f"SCRAPING COMPLETE")
-            print(f"Total articles saved: {total_count}")
+            # print(f"Total articles saved: {total_count}")
             print(f"{'='*70}")
 
 if __name__ == "__main__":
